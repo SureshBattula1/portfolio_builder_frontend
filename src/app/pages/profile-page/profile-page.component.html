@@ -1,0 +1,526 @@
+<div class="min-h-screen bg-gray-50">
+  <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="px-4 py-6 sm:px-0 flex justify-between items-center">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900">Profile Management</h1>
+        <p class="mt-2 text-gray-600">Manage your personal information, social links, and SEO settings</p>
+      </div>
+      <div class="flex gap-3">
+        <button
+          (click)="toggleEdit()"
+          class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
+        >
+          {{ isEditing() ? 'Cancel' : 'Edit Profile' }}
+        </button>
+        <button
+          *ngIf="isEditing()"
+          (click)="saveProfile()"
+          [disabled]="isSaving()"
+          class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50"
+        >
+          {{ isSaving() ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Profile Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 px-4">
+      <!-- Left Sidebar -->
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-lg shadow p-6 sticky top-6">
+          <!-- Profile Avatar -->
+          <div class="text-center mb-6">
+            <div class="relative inline-block">
+              <div class="w-24 h-24 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold mb-3">
+                <span *ngIf="!profileData().personalInfo.avatar">
+                  {{ profileData().personalInfo.firstName.charAt(0) }}{{ profileData().personalInfo.lastName.charAt(0) }}
+                </span>
+                <img *ngIf="profileData().personalInfo.avatar" [src]="profileData().personalInfo.avatar" alt="Profile Avatar" class="w-24 h-24 rounded-full object-cover">
+              </div>
+              <input
+                *ngIf="isEditing()"
+                type="file"
+                accept="image/*"
+                (change)="onFileSelected($event, 'avatar')"
+                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              >
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900">{{ profileData().personalInfo.firstName }} {{ profileData().personalInfo.lastName }}</h3>
+            <p class="text-sm text-gray-500">{{ profileData().personalInfo.location }}</p>
+          </div>
+
+          <!-- Navigation Tabs -->
+          <nav class="space-y-1">
+            <button
+              (click)="setActiveTab('personal')"
+              [class]="activeTab() === 'personal' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-transparent text-gray-600 hover:bg-gray-50'"
+              class="w-full text-left px-3 py-2 text-sm font-medium rounded-md border-l-4 transition-colors"
+            >
+              Personal Info
+            </button>
+            <button
+              (click)="setActiveTab('social')"
+              [class]="activeTab() === 'social' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-transparent text-gray-600 hover:bg-gray-50'"
+              class="w-full text-left px-3 py-2 text-sm font-medium rounded-md border-l-4 transition-colors"
+            >
+              Social Links
+            </button>
+            <button
+              (click)="setActiveTab('skills')"
+              [class]="activeTab() === 'skills' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-transparent text-gray-600 hover:bg-gray-50'"
+              class="w-full text-left px-3 py-2 text-sm font-medium rounded-md border-l-4 transition-colors"
+            >
+              Skills
+            </button>
+            <button
+              (click)="setActiveTab('experience')"
+              [class]="activeTab() === 'experience' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-transparent text-gray-600 hover:bg-gray-50'"
+              class="w-full text-left px-3 py-2 text-sm font-medium rounded-md border-l-4 transition-colors"
+            >
+              Experience
+            </button>
+            <button
+              (click)="setActiveTab('education')"
+              [class]="activeTab() === 'education' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-transparent text-gray-600 hover:bg-gray-50'"
+              class="w-full text-left px-3 py-2 text-sm font-medium rounded-md border-l-4 transition-colors"
+            >
+              Education
+            </button>
+            <button
+              (click)="setActiveTab('certifications')"
+              [class]="activeTab() === 'certifications' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-transparent text-gray-600 hover:bg-gray-50'"
+              class="w-full text-left px-3 py-2 text-sm font-medium rounded-md border-l-4 transition-colors"
+            >
+              Certifications
+            </button>
+            <button
+              (click)="setActiveTab('seo')"
+              [class]="activeTab() === 'seo' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-transparent text-gray-600 hover:bg-gray-50'"
+              class="w-full text-left px-3 py-2 text-sm font-medium rounded-md border-l-4 transition-colors"
+            >
+              SEO Settings
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="lg:col-span-3">
+        <!-- Personal Info Tab -->
+        <div *ngIf="activeTab() === 'personal'" class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-6">Personal Information</h3>
+          <form [formGroup]="profileForm" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                <input
+                  formControlName="firstName"
+                  type="text"
+                  [readonly]="!isEditing()"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  [class]="!isEditing() ? 'bg-gray-50' : ''"
+                >
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                <input
+                  formControlName="lastName"
+                  type="text"
+                  [readonly]="!isEditing()"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  [class]="!isEditing() ? 'bg-gray-50' : ''"
+                >
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <input
+                  formControlName="email"
+                  type="email"
+                  [readonly]="!isEditing()"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  [class]="!isEditing() ? 'bg-gray-50' : ''"
+                >
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                <input
+                  formControlName="phone"
+                  type="tel"
+                  [readonly]="!isEditing()"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  [class]="!isEditing() ? 'bg-gray-50' : ''"
+                >
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+              <input
+                formControlName="location"
+                type="text"
+                [readonly]="!isEditing()"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                [class]="!isEditing() ? 'bg-gray-50' : ''"
+              >
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Bio</label>
+              <textarea
+                formControlName="bio"
+                rows="4"
+                [readonly]="!isEditing()"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                [class]="!isEditing() ? 'bg-gray-50' : ''"
+                placeholder="Tell us about yourself..."
+              ></textarea>
+            </div>
+          </form>
+        </div>
+
+        <!-- Social Links Tab -->
+        <div *ngIf="activeTab() === 'social'" class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-6">Social Media Links</h3>
+          <form [formGroup]="socialForm" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">LinkedIn</label>
+                <input
+                  formControlName="linkedin"
+                  type="url"
+                  [readonly]="!isEditing()"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  [class]="!isEditing() ? 'bg-gray-50' : ''"
+                  placeholder="https://linkedin.com/in/username"
+                >
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Twitter</label>
+                <input
+                  formControlName="twitter"
+                  type="url"
+                  [readonly]="!isEditing()"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  [class]="!isEditing() ? 'bg-gray-50' : ''"
+                  placeholder="https://twitter.com/username"
+                >
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">GitHub</label>
+                <input
+                  formControlName="github"
+                  type="url"
+                  [readonly]="!isEditing()"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  [class]="!isEditing() ? 'bg-gray-50' : ''"
+                  placeholder="https://github.com/username"
+                >
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Website</label>
+                <input
+                  formControlName="website"
+                  type="url"
+                  [readonly]="!isEditing()"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  [class]="!isEditing() ? 'bg-gray-50' : ''"
+                  placeholder="https://yourwebsite.com"
+                >
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Behance</label>
+                <input
+                  formControlName="behance"
+                  type="url"
+                  [readonly]="!isEditing()"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  [class]="!isEditing() ? 'bg-gray-50' : ''"
+                  placeholder="https://behance.net/username"
+                >
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Dribbble</label>
+                <input
+                  formControlName="dribbble"
+                  type="url"
+                  [readonly]="!isEditing()"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  [class]="!isEditing() ? 'bg-gray-50' : ''"
+                  placeholder="https://dribbble.com/username"
+                >
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Skills Tab -->
+        <div *ngIf="activeTab() === 'skills'" class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-6">Skills & Expertise</h3>
+          <div class="space-y-4">
+            <div *ngIf="isEditing()" class="flex gap-2">
+              <input
+                #skillInput
+                type="text"
+                placeholder="Add a skill..."
+                class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                (keyup.enter)="addSkill(skillInput.value); skillInput.value = ''"
+              >
+              <button
+                type="button"
+                class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                (click)="addSkill(skillInput.value); skillInput.value = ''"
+              >
+                Add
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span
+                *ngFor="let skill of profileData().skills"
+                class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800"
+              >
+                {{ skill }}
+                <button
+                  *ngIf="isEditing()"
+                  (click)="removeSkill(skill)"
+                  class="ml-2 text-blue-600 hover:text-blue-800"
+                >
+                  ×
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Experience Tab -->
+        <div *ngIf="activeTab() === 'experience'" class="bg-white rounded-lg shadow p-6">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-semibold text-gray-900">Work Experience</h3>
+            <button
+              *ngIf="isEditing()"
+              (click)="addExperience()"
+              class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+            >
+              + Add Experience
+            </button>
+          </div>
+          <div class="space-y-6">
+            <div
+              *ngFor="let exp of profileData().experience"
+              class="border border-gray-200 rounded-lg p-4"
+            >
+              <div class="flex justify-between items-start mb-3">
+                <div>
+                  <h4 class="font-semibold text-gray-900">{{ exp.title }}</h4>
+                  <p class="text-gray-600">{{ exp.company }} • {{ exp.location }}</p>
+                  <p class="text-sm text-gray-500">{{ exp.startDate }} - {{ exp.current ? 'Present' : exp.endDate }}</p>
+                </div>
+                <button
+                  *ngIf="isEditing()"
+                  (click)="removeExperience(exp.id)"
+                  class="text-red-600 hover:text-red-800"
+                >
+                  ×
+                </button>
+              </div>
+              <p class="text-gray-700">{{ exp.description }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Education Tab -->
+        <div *ngIf="activeTab() === 'education'" class="bg-white rounded-lg shadow p-6">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-semibold text-gray-900">Education</h3>
+            <button
+              *ngIf="isEditing()"
+              (click)="addEducation()"
+              class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+            >
+              + Add Education
+            </button>
+          </div>
+          <div class="space-y-6">
+            <div
+              *ngFor="let edu of profileData().education"
+              class="border border-gray-200 rounded-lg p-4"
+            >
+              <div class="flex justify-between items-start mb-3">
+                <div>
+                  <h4 class="font-semibold text-gray-900">{{ edu.degree }} in {{ edu.field }}</h4>
+                  <p class="text-gray-600">{{ edu.institution }}</p>
+                  <p class="text-sm text-gray-500">{{ edu.startDate }} - {{ edu.endDate }} • GPA: {{ edu.gpa }}</p>
+                </div>
+                <button
+                  *ngIf="isEditing()"
+                  (click)="removeEducation(edu.id)"
+                  class="text-red-600 hover:text-red-800"
+                >
+                  ×
+                </button>
+              </div>
+              <p class="text-gray-700">{{ edu.description }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Certifications Tab -->
+        <div *ngIf="activeTab() === 'certifications'" class="bg-white rounded-lg shadow p-6">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-semibold text-gray-900">Certifications</h3>
+            <button
+              *ngIf="isEditing()"
+              (click)="addCertification()"
+              class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+            >
+              + Add Certification
+            </button>
+          </div>
+          <div class="space-y-6">
+            <div
+              *ngFor="let cert of profileData().certifications"
+              class="border border-gray-200 rounded-lg p-4"
+            >
+              <div class="flex justify-between items-start mb-3">
+                <div>
+                  <h4 class="font-semibold text-gray-900">{{ cert.name }}</h4>
+                  <p class="text-gray-600">{{ cert.issuer }}</p>
+                  <p class="text-sm text-gray-500">{{ cert.issueDate }} - {{ cert.expiryDate }}</p>
+                  <p class="text-sm text-gray-500">ID: {{ cert.credentialId }}</p>
+                </div>
+                <button
+                  *ngIf="isEditing()"
+                  (click)="removeCertification(cert.id)"
+                  class="text-red-600 hover:text-red-800"
+                >
+                  ×
+                </button>
+              </div>
+              <a
+                *ngIf="cert.url"
+                [href]="cert.url"
+                target="_blank"
+                class="text-blue-600 hover:text-blue-800 text-sm"
+              >
+                View Certificate →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEO Settings Tab -->
+        <div *ngIf="activeTab() === 'seo'" class="bg-white rounded-lg shadow p-6">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-semibold text-gray-900">SEO Settings</h3>
+            <div class="flex items-center space-x-2">
+              <span class="text-sm text-gray-500">SEO Score:</span>
+              <div class="w-16 h-8 bg-gray-200 rounded-full overflow-hidden">
+                <div
+                  class="h-full bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 transition-all duration-300"
+                  [style.width.%]="getSeoScore()"
+                ></div>
+              </div>
+              <span class="text-sm font-medium">{{ getSeoScore() }}/100</span>
+            </div>
+          </div>
+          
+          <form [formGroup]="seoForm" class="space-y-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Meta Title</label>
+              <input
+                formControlName="metaTitle"
+                type="text"
+                [readonly]="!isEditing()"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                [class]="!isEditing() ? 'bg-gray-50' : ''"
+                placeholder="Your Name - Job Title | Location"
+              >
+              <p class="mt-1 text-sm text-gray-500">{{ seoForm.get('metaTitle')?.value?.length || 0 }}/60 characters</p>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Meta Description</label>
+              <textarea
+                formControlName="metaDescription"
+                rows="3"
+                [readonly]="!isEditing()"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                [class]="!isEditing() ? 'bg-gray-50' : ''"
+                placeholder="Brief description of your expertise and experience..."
+              ></textarea>
+              <p class="mt-1 text-sm text-gray-500">{{ seoForm.get('metaDescription')?.value?.length || 0 }}/160 characters</p>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Keywords</label>
+              <input
+                formControlName="keywords"
+                type="text"
+                [readonly]="!isEditing()"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                [class]="!isEditing() ? 'bg-gray-50' : ''"
+                placeholder="keyword1, keyword2, keyword3"
+              >
+              <p class="mt-1 text-sm text-gray-500">Separate keywords with commas</p>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Custom URL</label>
+              <div class="flex">
+                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">
+                  yourdomain.com/
+                </span>
+                <input
+                  formControlName="customUrl"
+                  type="text"
+                  [readonly]="!isEditing()"
+                  class="flex-1 px-3 py-2 border border-gray-300 rounded-r-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  [class]="!isEditing() ? 'bg-gray-50' : ''"
+                  placeholder="username"
+                >
+              </div>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Open Graph Image</label>
+              <div class="flex items-center space-x-4">
+                <div class="w-32 h-32 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center">
+                  <img
+                    *ngIf="seoForm.get('ogImage')?.value"
+                    [src]="seoForm.get('ogImage')?.value"
+                    alt="OG Image"
+                    class="w-full h-full object-cover rounded-lg"
+                  >
+                  <span *ngIf="!seoForm.get('ogImage')?.value" class="text-gray-400 text-sm text-center">
+                    No image selected
+                  </span>
+                </div>
+                <input
+                  *ngIf="isEditing()"
+                  type="file"
+                  accept="image/*"
+                  (change)="onFileSelected($event, 'ogImage')"
+                  class="hidden"
+                  #ogImageInput
+                >
+                <button
+                  *ngIf="isEditing()"
+                  type="button"
+                  (click)="ogImageInput.click()"
+                  class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
+                >
+                  Choose Image
+                </button>
+              </div>
+              <p class="mt-1 text-sm text-gray-500">Recommended size: 1200x630 pixels</p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

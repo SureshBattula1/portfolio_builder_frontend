@@ -1,0 +1,78 @@
+<div class="min-h-screen bg-gray-50 py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-bold text-gray-900 mb-4">Choose Your Plan</h1>
+      <p class="text-xl text-gray-600">Select the perfect plan for your portfolio needs</p>
+    </div>
+
+    <!-- Plans Grid -->
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+      <div
+        *ngFor="let plan of plans()"
+        [class]="plan.isPopular ? 'ring-2 ring-blue-500' : ''"
+        class="relative bg-white rounded-lg shadow-lg p-8"
+      >
+        <!-- Popular Badge -->
+        <div
+          *ngIf="plan.isPopular"
+          class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-semibold"
+        >
+          Most Popular
+        </div>
+
+        <!-- Plan Header -->
+        <div class="text-center mb-8">
+          <h3 class="text-2xl font-bold text-gray-900 mb-2">{{ plan.name }}</h3>
+          <div class="flex items-baseline justify-center">
+            <span class="text-4xl font-bold text-gray-900">${{ plan.price }}</span>
+            <span class="text-gray-500 ml-1">/month</span>
+          </div>
+        </div>
+
+        <!-- Features List -->
+        <ul class="space-y-4 mb-8">
+          <li
+            *ngFor="let feature of plan.features"
+            class="flex items-center"
+          >
+            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span class="text-gray-700">{{ feature }}</span>
+          </li>
+        </ul>
+
+        <!-- Subscribe Button -->
+        <button
+          (click)="selectPlan(plan.id)"
+          [class]="plan.isPopular ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-600 hover:bg-gray-700'"
+          class="w-full text-white font-semibold py-3 px-6 rounded-lg transition-colors"
+        >
+          {{ selectedPlan() === plan.id ? 'Current Plan' : 'Choose Plan' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="mt-16">
+      <h2 class="text-3xl font-bold text-center text-gray-900 mb-8">Frequently Asked Questions</h2>
+      <div class="max-w-3xl mx-auto space-y-6">
+        <div class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Can I change my plan later?</h3>
+          <p class="text-gray-600">Yes, you can upgrade or downgrade your plan at any time. Changes will be reflected in your next billing cycle.</p>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Is there a free trial?</h3>
+          <p class="text-gray-600">Yes, all plans come with a 14-day free trial. No credit card required to start.</p>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">What payment methods do you accept?</h3>
+          <p class="text-gray-600">We accept all major credit cards, PayPal, and bank transfers for annual plans.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

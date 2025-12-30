@@ -1,0 +1,7 @@
+.plan-card {
+  transition: transform 0.2s ease-in-out;
+}
+
+.plan-card:hover {
+  transform: translateY(-4px);
+}
